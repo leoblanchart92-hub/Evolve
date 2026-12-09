@@ -347,8 +347,9 @@ test('passerelle : seules les entrées prévues sont exposées à la page', asyn
   const fake = await launch();
   const api = loadPreload(fake, fake.window.webContents);
   assert.deepEqual(Object.keys(fake.state.exposed), ['evolve']);
-  assert.deepEqual(Object.keys(api).sort(), ['browser', 'isDesktopApp', 'isFullscreen', 'onFullscreenChange', 'quit', 'services', 'toggleFullscreen', 'updates']);
+  assert.deepEqual(Object.keys(api).sort(), ['browser', 'hardware', 'isDesktopApp', 'isFullscreen', 'onFullscreenChange', 'quit', 'services', 'toggleFullscreen', 'updates']);
   assert.equal(api.isDesktopApp, true);
+  assert.equal(typeof api.hardware.snapshot, 'function');
   // Les services ne sont joignables que par leur nom : appeler une méthode, écouter un événement.
   assert.deepEqual(Object.keys(api.services).sort(), ['call', 'on']);
 });
@@ -425,6 +426,7 @@ test('passerelle : les messages d’une autre page sont ignorés', async () => {
   assert.equal(await stranger.invoke('evolve:toggle-fullscreen'), false);
   assert.equal(window.fullScreen, true, 'le plein écran est inchangé');
   assert.equal(await stranger.invoke('evolve:is-fullscreen'), false);
+  assert.equal(await stranger.invoke('evolve:hardware-snapshot'), null, 'la lecture du matériel est réservée à la fenêtre Evolve');
   stranger.send('evolve:quit');
   assert.equal(state.quitCalls, 0);
 
@@ -437,7 +439,7 @@ test('passerelle : les messages d’une autre page sont ignorés', async () => {
   assert.deepEqual(await api.services.call('settings', 'get', 'quick.volume'), { ok: true, value: 64 });
 
   assert.deepEqual([...state.ipcListeners.keys()].sort(), ['evolve:browser-bounds', 'evolve:quit']);
-  assert.deepEqual([...state.ipcHandlers.keys()].sort(), ['evolve:browser-navigate', 'evolve:is-fullscreen', 'evolve:service-call', 'evolve:toggle-fullscreen', 'evolve:update-check', 'evolve:update-install']);
+  assert.deepEqual([...state.ipcHandlers.keys()].sort(), ['evolve:browser-navigate', 'evolve:hardware-snapshot', 'evolve:is-fullscreen', 'evolve:service-call', 'evolve:toggle-fullscreen', 'evolve:update-check', 'evolve:update-install']);
 });
 
 // ---------------------------------------------------------------------------------
