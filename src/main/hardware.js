@@ -61,8 +61,9 @@ function buildGpu(data) {
   const memory = data.gpuMemory;
   const dedicatedUsed = memory.reduce((sum, item) => sum + (Number(item.DedicatedUsage) || 0), 0);
   const dedicatedTotal = memory.reduce((sum, item) => sum + (Number(item.DedicatedLimit) || 0), 0);
-  const fallbackTotal = adapters.reduce((sum, item) => sum + (Number(item.AdapterRAM) || 0), 0);
-  const totalBytes = dedicatedTotal || fallbackTotal;
+  // Win32_VideoController.AdapterRAM est souvent tronqué à 4 Gio ; ne pas
+  // l'utiliser comme capacité VRAM de secours, afin de ne pas afficher un faux total.
+  const totalBytes = dedicatedTotal || 0;
   return {
     available: adapters.length > 0,
     name: adapters.map((item) => String(item.Name).trim()).filter(Boolean).join(' · ') || 'Carte graphique non détectée',

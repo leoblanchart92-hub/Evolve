@@ -18,6 +18,13 @@ const jsFiles = listFiles(path.join(RENDERER, 'js'), ['.js']);
 const cssFiles = listFiles(path.join(RENDERER, 'styles'), ['.css']);
 const pkg = JSON.parse(readText('package.json'));
 
+test('les widgets du bureau lisent les mesures système et ne chargent aucun simulateur', () => {
+  const widgets = readText('src/renderer/js/shell/widgets.js');
+  assert.match(widgets, /getHardwareSnapshot/);
+  assert.doesNotMatch(widgets, /createHardwareSimulator|demo-hardware/);
+  assert.match(widgets, /\.update\(/);
+});
+
 test('chaque module JavaScript de l’interface est syntaxiquement valide', () => {
   for (const file of jsFiles) {
     const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
