@@ -90,7 +90,7 @@ async function run(win, timings = FAST, options = {}) {
 }
 
 /** Nombre de contrôles du scénario complet ; un de plus sous Windows (dossier protégé). */
-const FULL_CHECKS = 43;
+const FULL_CHECKS = 47;
 
 const failed = (report) => report.checks.filter((item) => !item.ok).map((item) => item.name);
 
