@@ -4,10 +4,6 @@ name: Exécutables Windows
 on:
   push:
     branches: ['**']
-    paths:
-      - '**'
-      - '!README.md'
-      - '!docs/**'
   workflow_dispatch:
 
 permissions:
