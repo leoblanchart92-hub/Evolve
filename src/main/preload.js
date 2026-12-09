@@ -16,6 +16,14 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('evolve', {
   isDesktopApp: true,
 
+  /** Mesures réelles du matériel et liste des processus Windows. */
+  hardware: {
+    snapshot: async () => {
+      try { return await ipcRenderer.invoke('evolve:hardware-snapshot'); }
+      catch { return null; }
+    },
+  },
+
   updates: { check: async () => { try { return await ipcRenderer.invoke('evolve:update-check'); } catch { return { ok:false, message:'Vérification impossible.' }; } }, install: async (url,name) => { try { return await ipcRenderer.invoke('evolve:update-install',String(url),String(name)); } catch { return { ok:false, message:'Téléchargement impossible.' }; } } },
 
   /** Affiche une page web dans la zone du navigateur Evolve. */

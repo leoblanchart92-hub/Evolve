@@ -143,9 +143,9 @@ export const APPS = Object.freeze([
   },
   {
     id: 'monitor',
-    name: 'Moniteur système',
-    shortName: 'Moniteur',
-    kind: 'placeholder',
+    name: 'Gestionnaire des tâches',
+    shortName: 'Gestionnaire',
+    kind: 'taskManager',
     glyph: 'pulse',
     colors: ['#eaa8ff', '#7a38ea'],
     keywords: ['performances', 'processeur', 'mémoire', 'cpu', 'ram', 'gpu'],

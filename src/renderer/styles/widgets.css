@@ -125,6 +125,12 @@
   color: var(--text-2);
 }
 
+.chip--live {
+  color: #8df0c0;
+  border-color: rgb(92 232 166 / 0.24);
+  background: rgb(45 190 125 / 0.12);
+}
+
 /* Jauge circulaire */
 .hw__gauge {
   position: relative;

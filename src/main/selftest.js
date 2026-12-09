@@ -311,6 +311,13 @@ async function runSelfTest(win, { outDir, timings = {}, scenario: scenarioName =
          && refused.ok === false && refused.code === 'unknown-key') || { values, refused };`,
     );
     await check(
+      'lecture réelle du processeur, de la mémoire et des processus Windows',
+      `const data = await window.evolve.hardware.snapshot();
+       return Boolean(data && data.cpu && data.ram && data.ram.totalBytes > 0
+         && data.cpu.logicalProcessors > 0 && Array.isArray(data.processes) && data.processes.length > 0)
+         || data;`,
+    );
+    await check(
       'polices embarquées chargées',
       `await document.fonts.ready;
        const faces = [...document.fonts].map((face) => ({ family: face.family.replace(/["']/g, ''), status: face.status }));
@@ -327,9 +334,9 @@ async function runSelfTest(win, { outDir, timings = {}, scenario: scenarioName =
          && /^\\d{2}:\\d{2}$/.test(document.querySelector('.tb-clock__time').textContent.trim());`,
     );
     await check(
-      'widgets CPU, RAM et GPU signalés comme données de démonstration',
+      'widgets CPU, RAM et GPU affichant des mesures matérielles en direct',
       `const cards = [...document.querySelectorAll('.widget.hw')];
-       return cards.length === 3 && cards.every((card) => card.querySelector('.chip--demo'));`,
+       return cards.length === 3 && cards.every((card) => card.querySelector('.chip--live'));`,
     );
     await check(
       "aucun débordement de la page (pas de barre de défilement parasite)",
@@ -428,6 +435,15 @@ async function runSelfTest(win, { outDir, timings = {}, scenario: scenarioName =
     );
     await act(`document.querySelectorAll('.window .window__control--close').forEach((button) => button.click());`);
     await check('les fenêtres se ferment', `return document.querySelectorAll('.window').length === 0;`);
+    await act(`document.querySelector('.tb-start').click(); document.querySelector('.start-app[data-app="monitor"]').click();`);
+    await check('le Gestionnaire des tâches ouvre une vraie fenêtre',
+      `const win = document.querySelector('.window[data-app="monitor"]');
+       return Boolean(win && win.querySelector('.task-manager') && win.querySelector('.tm-table'));`);
+    await check('le Gestionnaire des tâches affiche les processus Windows',
+      `return document.querySelectorAll('.window[data-app="monitor"] .tm-process-row').length > 0;`,
+      { timeout: t.check * 2 });
+    await act(`document.querySelector('.window[data-app="monitor"] .window__control--close').click();`);
+    await check('le Gestionnaire des tâches se ferme proprement', `return document.querySelectorAll('.window[data-app="monitor"]').length === 0;`);
   };
 
   let timer;

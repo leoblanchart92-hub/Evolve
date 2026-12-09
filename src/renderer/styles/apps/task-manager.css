@@ -1,0 +1,142 @@
+/* Gestionnaire des tâches — mesures et processus Windows réels. */
+.task-manager {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  height: 100%;
+  min-height: 0;
+  padding: 1.25rem;
+  color: var(--text);
+}
+.tm-heading,
+.tm-process-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tm-heading h2 {
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+.tm-heading p,
+.tm-metric__detail,
+.tm-status {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.tm-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .6rem .85rem;
+  border: 1px solid rgb(255 255 255 / .12);
+  border-radius: .7rem;
+  background: rgb(255 255 255 / .06);
+  color: var(--text);
+  cursor: pointer;
+}
+.tm-refresh:disabled { opacity: .55; cursor: wait; }
+.tm-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+}
+.tm-metric {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+  padding: .9rem;
+  border: 1px solid rgb(255 255 255 / .09);
+  border-radius: .9rem;
+  background: rgb(255 255 255 / .045);
+}
+.tm-metric__top {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.tm-metric__top .icon { color: var(--c-violet-300); }
+.tm-metric__value {
+  overflow: hidden;
+  color: #fff;
+  font-size: clamp(1.05rem, 2vw, 1.55rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tm-metric__detail {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.tm-process-panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: .65rem;
+  min-height: 0;
+}
+.tm-process-panel__head h3 { font-size: 1rem; font-weight: 650; }
+.tm-process-count { color: var(--text-2); font-size: var(--fs-xs); }
+.tm-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem .75rem;
+  border: 1px solid rgb(255 255 255 / .1);
+  border-radius: .7rem;
+  background: rgb(0 0 0 / .18);
+  color: var(--text-2);
+}
+.tm-search {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.tm-table-scroll {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid rgb(255 255 255 / .08);
+  border-radius: .75rem;
+}
+.tm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.tm-table th,
+.tm-table td {
+  padding: .55rem .7rem;
+  border-bottom: 1px solid rgb(255 255 255 / .055);
+  white-space: nowrap;
+}
+.tm-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #171126;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+}
+.tm-table td { color: var(--text); }
+.tm-process-name {
+  display: block;
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tm-table tbody tr:hover { background: rgb(255 255 255 / .045); }
+.tm-empty { color: var(--text-2) !important; text-align: center; }
+.tm-status { min-height: 1.2em; }
+@media (max-width: 760px) {
+  .task-manager { padding: .8rem; gap: .7rem; }
+  .tm-metrics { grid-template-columns: 1fr; }
+  .tm-metric { grid-template-columns: 1fr 1fr; align-items: center; }
+  .tm-metric__top { grid-column: 1 / -1; }
+  .tm-table th, .tm-table td { padding: .45rem; }
+}

@@ -10,6 +10,7 @@ import { onTick } from '../core/clock.js';
 import { formatDayMonth, formatNumber, formatSeconds, formatTime } from '../core/format.js';
 import { createHardwareSimulator } from '../data/demo-hardware.js';
 import { createHardwareWidget } from '../widgets/hardware-widget.js';
+import { getHardwareSnapshot } from '../core/hardware.js';
 import { TIMING } from '../config.js';
 import { ui } from './ui-state.js';
 

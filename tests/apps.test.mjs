@@ -15,24 +15,24 @@ test('chaque application est complètement décrite', () => {
   for (const app of APPS) {
     assert.match(app.id, /^[a-z][a-z0-9-]*$/);
     assert.ok(app.name.length > 0);
-    assert.ok(['explorer', 'placeholder', 'browser', 'settings'].includes(app.kind), `type inconnu pour ${app.id}`);
+    assert.ok(['explorer', 'placeholder', 'browser', 'settings', 'taskManager'].includes(app.kind), 'type inconnu pour ' + app.id);
     assert.ok(typeof app.glyph === 'string' && app.glyph.length > 0);
     assert.equal(app.colors.length, 2);
     for (const color of app.colors) assert.match(color, HEX_COLOR);
     assert.equal(getApp(app.id), app);
-    assert.ok(appLabel(app).length > 0 && appLabel(app).length <= 14, `nom court trop long : ${appLabel(app)}`);
+    assert.ok(appLabel(app).length > 0 && appLabel(app).length <= 14, 'nom court trop long : ' + appLabel(app));
   }
   assert.equal(getApp('inconnue'), undefined);
 });
 
 test('les applications fonctionnelles ont un mounter dédié', () => {
-  assert.deepEqual(APPS.filter((app) => ['explorer', 'settings'].includes(app.kind)).map((app) => app.id), ['explorer', 'settings']);
+  assert.deepEqual(APPS.filter((app) => ['explorer', 'settings', 'taskManager'].includes(app.kind)).map((app) => app.id), ['explorer', 'settings', 'monitor']);
 });
 
 test('les applications épinglées existent et ne sont pas en double', () => {
   for (const list of [TASKBAR_PINNED, START_PINNED]) {
     assert.equal(new Set(list).size, list.length);
-    for (const id of list) assert.ok(getApp(id), `application épinglée inconnue : ${id}`);
+    for (const id of list) assert.ok(getApp(id), 'application épinglée inconnue : ' + id);
   }
   assert.equal(TASKBAR_PINNED[0], 'explorer');
 });
@@ -41,10 +41,10 @@ test('chaque icône du bureau ouvre une application et un emplacement existants'
   assert.equal(new Set(DESKTOP_ICONS.map((item) => item.id)).size, DESKTOP_ICONS.length);
   for (const item of DESKTOP_ICONS) {
     assert.ok(item.name.length > 0);
-    assert.ok(getApp(item.open.app), `application inconnue pour l'icône ${item.id}`);
+    assert.ok(getApp(item.open.app), 'application inconnue pour ' + item.id);
     if (item.open.location) {
       assert.equal(item.open.app, 'explorer');
-      assert.ok(LOCATION_IDS.includes(item.open.location), `emplacement inconnu : ${item.open.location}`);
+      assert.ok(LOCATION_IDS.includes(item.open.location), 'emplacement inconnu : ' + item.open.location);
     }
     for (const color of item.colors) assert.match(color, HEX_COLOR);
   }
@@ -58,7 +58,7 @@ test("les notifications d'exemple sont datées dans le passé et renvoient à de
   for (const item of notifications) {
     assert.ok(item.title.length > 0 && item.body.length > 0);
     assert.ok(item.time.getTime() < now.getTime());
-    if (item.app) assert.ok(getApp(item.app), `application inconnue : ${item.app}`);
+    if (item.app) assert.ok(getApp(item.app), 'application inconnue : ' + item.app);
     else assert.ok(item.source && item.glyph && item.colors?.length === 2);
   }
   const times = notifications.map((item) => item.time.getTime());
@@ -66,7 +66,7 @@ test("les notifications d'exemple sont datées dans le passé et renvoient à de
 });
 
 test("les notifications annoncent clairement le caractère de démonstration", () => {
-  const text = createDemoNotifications().map((item) => `${item.title} ${item.body}`).join(' ');
+  const text = createDemoNotifications().map((item) => item.title + ' ' + item.body).join(' ');
   assert.match(text, /simulées/);
   assert.match(text, /fictifs/);
   assert.match(text, /Aucun paramètre Windows n'est modifié/);

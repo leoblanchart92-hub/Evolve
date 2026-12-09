@@ -30,6 +30,7 @@ const { checkForUpdate, installUpdate } = require('./update');
 const { personalFolders } = require('./personal-folders');
 const { createServices } = require('../services');
 const { settingsDir, settingsFile } = require('../services/platform');
+const { createHardwareMonitor } = require('./hardware');
 
 const options = parseArgs(process.argv);
 
@@ -53,6 +54,7 @@ let mainWindow = null;
 let services = null;
 let browserSession = null;
 let browserView = null;
+const hardwareMonitor = createHardwareMonitor();
 
 /**
  * Chemin d'un fichier ou d'un dossier demandé sur la ligne de commande.
@@ -382,6 +384,11 @@ function registerIpc() {
     if (!fromMainWindow(event) || typeof url !== 'string' || typeof name !== 'string') return { ok:false, message:'Appel refusé.' };
     try { const result = await installUpdate(url, name); if (result.ok) app.quit(); return result; }
     catch (error) { return { ok:false, message:error?.message || 'Installation impossible.' }; }
+  });
+
+  ipcMain.handle('evolve:hardware-snapshot', (event) => {
+    if (!fromMainWindow(event)) return null;
+    return hardwareMonitor.snapshot();
   });
 
   // Services d'Evolve : la page désigne une méthode par son nom ; le point
