@@ -113,6 +113,16 @@ test('animations réduites : un panneau qui s’ouvre est visible aussitôt, pou
   }
 });
 
+test('agrandir une fenêtre évite les recalculs continus et le flou plein écran', () => {
+  const css = stripComments(readText('src/renderer/styles/windows.css'));
+  const morph = css.match(/\.window\.is-morphing\s*\{([^}]+)\}/)?.[1] ?? '';
+  const maximized = css.match(/\.window\.is-maximized\s*\{([^}]+)\}/)?.[1] ?? '';
+  assert.doesNotMatch(morph, /(?:width|height|translate)\s+\d+ms/, 'la géométrie ne doit pas être animée');
+  assert.match(morph, /border-radius/);
+  assert.match(maximized, /backdrop-filter:\s*none/);
+  assert.match(maximized, /-webkit-backdrop-filter:\s*none/);
+});
+
 test('toutes les ressources citées par les feuilles de style existent', () => {
   let count = 0;
   for (const file of cssFiles) {

@@ -44,13 +44,11 @@
   background: var(--neon-border);
 }
 
-/* Transition de géométrie pendant l'agrandissement / la restauration. */
+/* L'agrandissement change immédiatement la géométrie : animer width/height
+   force Chromium à recalculer et repeindre tout le contenu à chaque image. */
 .window.is-morphing {
   transition:
-    translate 340ms var(--ease-out),
-    width 340ms var(--ease-out),
-    height 340ms var(--ease-out),
-    border-radius 340ms var(--ease-out),
+    border-radius 180ms var(--ease-out),
     box-shadow var(--dur-3) var(--ease-out);
 }
 
@@ -59,6 +57,10 @@
   width: 100% !important;
   height: 100% !important;
   border-radius: 0 0 var(--r-lg) var(--r-lg);
+  /* Le flou plein écran coûte cher au GPU et n'apporte presque rien ici. */
+  background: rgb(20 11 40 / 0.96);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .window.is-dragging,
