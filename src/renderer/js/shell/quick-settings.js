@@ -110,8 +110,19 @@ export class QuickSettings extends Flyout {
       glyph,
       h('span', { class: 'qs-tile__label' }, h('span', { class: 'qs-tile__name', text: label }), state),
     );
-    button.setAttribute('aria-label', label + ' — ouvrir les paramètres Windows');
+    button.setAttribute('aria-label', label + ' — réglage local Evolve et paramètres Windows');
+    const sync = () => {
+      const local = id === 'nightLight' || id === 'doNotDisturb';
+      const enabled = local && Boolean(ui.get(id));
+      button.setAttribute('aria-pressed', String(enabled));
+      setIcon(glyph, enabled ? on : off, enabled ? 'fill' : 'regular');
+      state.textContent = local ? (enabled ? 'Evolve activé' : 'Evolve désactivé') : 'Paramètres Windows';
+    };
+    if (id === 'nightLight' || id === 'doNotDisturb') ui.subscribe(id, sync);
+    else sync();
     button.addEventListener('click', async () => {
+      if (id === 'nightLight' || id === 'doNotDisturb') ui.toggle(id);
+
       const api = systemApi;
       if (!api?.openSettings) {
         state.textContent = 'Application Windows requise';
@@ -121,8 +132,6 @@ export class QuickSettings extends Flyout {
       const opened = await api.openSettings(id);
       state.textContent = opened ? 'Paramètres Windows ouverts' : 'Indisponible';
     });
-    state.textContent = 'Paramètres Windows';
-    button.setAttribute('aria-pressed', 'false');
     return button;
   }
 

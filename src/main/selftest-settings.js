@@ -20,6 +20,8 @@ const { SETTINGS, defaultsOf } = require('../services/settings-schema');
 /** Réglages modifiés par le premier lancement et attendus au second. */
 const CHANGED_SETTINGS = Object.freeze({
   'desktop.widgetsVisible': false,
+  'quick.nightLight': true,
+  'quick.doNotDisturb': true,
   'quick.brightness': 60,
   'quick.volume': 35,
 });
@@ -37,6 +39,8 @@ const PAGE_TOOLS = `
     const slider = (id) => Number(document.querySelector('.qs-slider[data-setting="' + id + '"] input').value);
     return {
       'desktop.widgetsVisible': !document.querySelector('.widgets').classList.contains('is-hidden'),
+      'quick.nightLight': tile('nightLight'),
+      'quick.doNotDisturb': tile('doNotDisturb'),
       'quick.brightness': slider('brightness'),
       'quick.volume': slider('volume'),
     };
@@ -80,6 +84,8 @@ function settingsScenarios({ begin, check, act, capture }) {
       await act(`document.querySelector('.tb-widgets').click();`);
       await act(`document.querySelector('.tb-tray').click();`);
       await check("le panneau des paramètres rapides s'ouvre", `return document.querySelector('.qs').classList.contains('is-open');`);
+      await act(`document.querySelector('.qs-tile[data-setting="nightLight"]').click();`);
+      await act(`document.querySelector('.qs-tile[data-setting="doNotDisturb"]').click();`);
       await act(moveSlider('brightness', CHANGED_SETTINGS['quick.brightness']));
       await act(moveSlider('volume', CHANGED_SETTINGS['quick.volume']));
 
@@ -108,7 +114,7 @@ function settingsScenarios({ begin, check, act, capture }) {
         `const night = document.querySelector('.screen-fx__night').classList.contains('is-on');
          const dim = Number(document.querySelector('.screen-fx__dim').style.opacity);
          const widgets = document.querySelector('.tb-widgets').getAttribute('aria-pressed');
-         return (dim > 0.2 && widgets === 'false') || { dim, widgets };`,
+         return (night && dim > 0.2 && widgets === 'false') || { night, dim, widgets };`,
       );
       await check(
         'le service des réglages restitue les valeurs enregistrées',
