@@ -26,6 +26,11 @@ contextBridge.exposeInMainWorld('evolve', {
 
   updates: { check: async () => { try { return await ipcRenderer.invoke('evolve:update-check'); } catch { return { ok:false, message:'Vérification impossible.' }; } }, install: async (url,name) => { try { return await ipcRenderer.invoke('evolve:update-install',String(url),String(name)); } catch { return { ok:false, message:'Téléchargement impossible.' }; } } },
 
+  system: {
+    battery: async () => { try { return await ipcRenderer.invoke('evolve:system-battery'); } catch { return { available: false, reason: 'Lecture impossible.' }; } },
+    openSettings: async (key) => { try { return await ipcRenderer.invoke('evolve:system-open-settings', String(key)); } catch { return false; } },
+  },
+
   /** Affiche une page web dans la zone du navigateur Evolve. */
   browser: {
     navigate: async (url) => { try { return await ipcRenderer.invoke('evolve:browser-navigate', String(url)); } catch { return false; } },

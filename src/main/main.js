@@ -23,7 +23,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, BrowserWindow, WebContentsView, Menu, dialog, ipcMain, screen, session } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, dialog, ipcMain, screen, session, shell } = require('electron');
+const { execFile } = require('node:child_process');
 
 const { parseArgs } = require('./args');
 const { checkForUpdate, installUpdate } = require('./update');
@@ -330,6 +331,37 @@ function webAddress(value) {
   }
 }
 
+const WINDOWS_SETTINGS = Object.freeze({
+  wifi: 'ms-settings:network-wifi',
+  bluetooth: 'ms-settings:bluetooth',
+  airplane: 'ms-settings:network-airplanemode',
+  energySaver: 'ms-settings:batterysaver',
+  nightLight: 'ms-settings:nightlight',
+  doNotDisturb: 'ms-settings:notifications',
+});
+
+function readBattery() {
+  if (process.platform !== 'win32') return Promise.resolve({ available: false, reason: 'Windows uniquement.' });
+  const script = "$b = Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1; if ($null -eq $b) { '{\\"available\\":false}' } else { @{available=$true; percent=[int]$b.EstimatedChargeRemaining; status=[int]$b.BatteryStatus} | ConvertTo-Json -Compress }";
+  return new Promise((resolve) => {
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+      windowsHide: true, timeout: 5000, maxBuffer: 16 * 1024,
+    }, (error, stdout) => {
+      if (error) return resolve({ available: false, reason: 'Lecture de la batterie impossible.' });
+      try {
+        const value = JSON.parse(String(stdout).trim());
+        resolve(value.available ? {
+          available: true,
+          percent: Math.max(0, Math.min(100, Number(value.percent) || 0)),
+          charging: [6, 7, 8, 9].includes(Number(value.status)),
+        } : { available: false, reason: 'Aucune batterie détectée.' });
+      } catch {
+        resolve({ available: false, reason: 'Réponse Windows illisible.' });
+      }
+    });
+  });
+}
+
 function registerIpc() {
   ipcMain.on('evolve:quit', (event) => {
     if (fromMainWindow(event)) app.quit();
@@ -384,6 +416,21 @@ function registerIpc() {
     if (!fromMainWindow(event) || typeof url !== 'string' || typeof name !== 'string') return { ok:false, message:'Appel refusé.' };
     try { const result = await installUpdate(url, name); if (result.ok) app.quit(); return result; }
     catch (error) { return { ok:false, message:error?.message || 'Installation impossible.' }; }
+  });
+
+  ipcMain.handle('evolve:system-battery', (event) => {
+    if (!fromMainWindow(event)) return { available: false, reason: 'Appel refusé.' };
+    return readBattery();
+  });
+
+  ipcMain.handle('evolve:system-open-settings', async (event, key) => {
+    if (!fromMainWindow(event) || typeof key !== 'string' || !Object.hasOwn(WINDOWS_SETTINGS, key)) return false;
+    try {
+      await shell.openExternal(WINDOWS_SETTINGS[key]);
+      return true;
+    } catch {
+      return false;
+    }
   });
 
   ipcMain.handle('evolve:hardware-snapshot', (event) => {

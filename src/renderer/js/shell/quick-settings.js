@@ -1,9 +1,8 @@
 /**
  * Evolve — Panneau des paramètres rapides.
  *
- * RÉGLAGES VISUELS UNIQUEMENT : ces commandes changent l'apparence de
- * l'interface (icônes, luminosité simulée, teinte nocturne). Elles ne lisent
- * ni ne modifient aucun paramètre de Windows.
+ * Les raccourcis ouvrent les pages de paramètres Windows 11.
+ * La batterie est lue depuis Windows ; aucun état système n'est simulé.
  */
 
 import { h } from '../core/dom.js';
@@ -24,8 +23,9 @@ const TILES = [
 const BRIGHTNESS_MIN = 20;
 
 export class QuickSettings extends Flyout {
-  /** États du Wi-Fi et du Bluetooth mémorisés avant le mode avion. */
-  #beforeAirplane = null;
+  #batteryLabel;
+  #batteryIcon;
+  #batteryStatus;
 
   /** @param {HTMLElement} screenFx  calque des effets d'écran */
   constructor(screenFx) {
@@ -36,6 +36,10 @@ export class QuickSettings extends Flyout {
       tabindex: '-1',
     });
     super('quick-settings', el);
+
+    this.#batteryIcon = icon('battery-full', 'fill');
+    this.#batteryLabel = h('span', { class: 'tabular', text: 'Batterie : lecture…' });
+    this.#batteryStatus = h('span', { class: 'qs__battery-status' });
 
     el.append(
       h('div', { class: 'qs__tiles', role: 'group', 'aria-label': 'Réglages' }, TILES.map((tile, index) => this.#buildTile(tile, index))),
@@ -63,15 +67,15 @@ export class QuickSettings extends Flyout {
         h(
           'div',
           { class: 'qs__battery' },
-          icon('battery-high', 'fill'),
-          h('span', { class: 'tabular', text: 'Batterie 82 %' }),
-          h('span', { class: 'chip chip--demo', text: 'Démo', 'data-tip': 'Valeur fictive : la batterie réelle n’est pas lue' }),
+          this.#batteryIcon,
+          this.#batteryLabel,
+          this.#batteryStatus,
         ),
         h(
           'p',
           { class: 'qs__note' },
           icon('info', 'fill'),
-          h('span', { text: 'Réglages visuels uniquement — aucun paramètre Windows n’est modifié.' }),
+          h('span', { text: 'Les raccourcis ouvrent les paramètres Windows. La batterie est lue depuis le système.' }),
         ),
       ),
     );
@@ -82,10 +86,12 @@ export class QuickSettings extends Flyout {
   onOpen({ highlight } = {}) {
     this.el.focus({ preventScroll: true });
     this.#spotlight(highlight);
+    this.#refreshBattery();
   }
 
   onReopen({ highlight } = {}) {
     this.#spotlight(highlight);
+    this.#refreshBattery();
   }
 
   onClose() {
@@ -103,18 +109,19 @@ export class QuickSettings extends Flyout {
       glyph,
       h('span', { class: 'qs-tile__label' }, h('span', { class: 'qs-tile__name', text: label }), state),
     );
-    button.addEventListener('click', () => this.#toggle(id));
-
-    const sync = () => {
-      const enabled = Boolean(ui.get(id));
-      const blocked = ui.get('airplane') && (id === 'wifi' || id === 'bluetooth');
-      button.setAttribute('aria-pressed', String(enabled));
-      button.setAttribute('aria-disabled', String(blocked));
-      setIcon(glyph, enabled ? on : off, enabled ? 'fill' : 'regular');
-      state.textContent = blocked ? 'Mode avion' : enabled ? 'Activé' : 'Désactivé';
-    };
-    ui.subscribe(id, sync);
-    if (id === 'wifi' || id === 'bluetooth') ui.subscribe('airplane', sync, { immediate: false });
+    button.setAttribute('aria-label', label + ' — ouvrir les paramètres Windows');
+    button.addEventListener('click', async () => {
+      const api = globalThis.evolve?.system;
+      if (!api?.openSettings) {
+        state.textContent = 'Application Windows requise';
+        return;
+      }
+      state.textContent = 'Ouverture…';
+      const opened = await api.openSettings(id);
+      state.textContent = opened ? 'Paramètres Windows ouverts' : 'Indisponible';
+    });
+    state.textContent = 'Paramètres Windows';
+    button.setAttribute('aria-pressed', 'false');
     return button;
   }
 
@@ -159,24 +166,24 @@ export class QuickSettings extends Flyout {
 
   // --- Comportement ----------------------------------------------------------
 
-  #toggle(id) {
-    if (id !== 'airplane') {
-      ui.toggle(id);
+  async #refreshBattery() {
+    const api = globalThis.evolve?.system;
+    if (!api?.battery) {
+      this.#batteryLabel.textContent = 'Batterie indisponible';
+      this.#batteryStatus.textContent = '';
       return;
     }
-    // Le mode avion coupe (visuellement) le Wi-Fi et le Bluetooth, puis les rétablit.
-    if (!ui.get('airplane')) {
-      this.#beforeAirplane = { wifi: ui.get('wifi'), bluetooth: ui.get('bluetooth') };
-      ui.set('airplane', true);
-      ui.set('wifi', false);
-      ui.set('bluetooth', false);
-    } else {
-      const previous = this.#beforeAirplane ?? { wifi: true, bluetooth: true };
-      this.#beforeAirplane = null;
-      ui.set('airplane', false);
-      ui.set('wifi', previous.wifi);
-      ui.set('bluetooth', previous.bluetooth);
+    const result = await api.battery();
+    if (!result?.available) {
+      this.#batteryLabel.textContent = result?.reason || 'Pas de batterie détectée';
+      this.#batteryStatus.textContent = '';
+      setIcon(this.#batteryIcon, 'battery-empty', 'regular');
+      return;
     }
+    const percent = result.percent;
+    this.#batteryLabel.textContent = `Batterie ${percent} %`;
+    this.#batteryStatus.textContent = result.charging ? 'En charge' : 'Sur batterie';
+    setIcon(this.#batteryIcon, percent <= 15 ? 'battery-low' : percent <= 45 ? 'battery-medium' : 'battery-full', 'fill');
   }
 
   /** Effets d'écran : simples calques visuels au-dessus de l'interface. */

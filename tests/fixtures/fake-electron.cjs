@@ -355,6 +355,7 @@ function createFakeElectron({ tempDir, platform = process.platform, packaged = t
       setBounds(bounds) { this.bounds = bounds; }
     },
     ipcMain,
+    shell: { openExternal: async (url) => { state.externalUrls.push(url); } },
     Menu: {
       setApplicationMenu(menu) {
         state.menu = menu;

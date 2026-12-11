@@ -347,7 +347,7 @@ test('passerelle : seules les entrées prévues sont exposées à la page', asyn
   const fake = await launch();
   const api = loadPreload(fake, fake.window.webContents);
   assert.deepEqual(Object.keys(fake.state.exposed), ['evolve']);
-  assert.deepEqual(Object.keys(api).sort(), ['browser', 'hardware', 'isDesktopApp', 'isFullscreen', 'onFullscreenChange', 'quit', 'services', 'toggleFullscreen', 'updates']);
+  assert.deepEqual(Object.keys(api).sort(), ['browser', 'hardware', 'isDesktopApp', 'isFullscreen', 'onFullscreenChange', 'quit', 'services', 'system', 'toggleFullscreen', 'updates']);
   assert.equal(api.isDesktopApp, true);
   assert.equal(typeof api.hardware.snapshot, 'function');
   // Les services ne sont joignables que par leur nom : appeler une méthode, écouter un événement.
