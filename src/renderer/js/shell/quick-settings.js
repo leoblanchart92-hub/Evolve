@@ -9,6 +9,7 @@ import { h } from '../core/dom.js';
 import { icon, setIcon } from '../core/icons.js';
 import { Flyout } from './flyouts.js';
 import { ui, volumeGlyph } from './ui-state.js';
+import { systemApi } from '../core/platform.js';
 
 const TILES = [
   { id: 'wifi', label: 'Wi-Fi', on: 'wifi-high', off: 'wifi-slash' },
@@ -37,7 +38,7 @@ export class QuickSettings extends Flyout {
     });
     super('quick-settings', el);
 
-    this.#batteryIcon = icon('battery-full', 'fill');
+    this.#batteryIcon = icon('battery-high', 'fill');
     this.#batteryLabel = h('span', { class: 'tabular', text: 'Batterie : lecture…' });
     this.#batteryStatus = h('span', { class: 'qs__battery-status' });
 
@@ -111,7 +112,7 @@ export class QuickSettings extends Flyout {
     );
     button.setAttribute('aria-label', label + ' — ouvrir les paramètres Windows');
     button.addEventListener('click', async () => {
-      const api = globalThis.evolve?.system;
+      const api = systemApi;
       if (!api?.openSettings) {
         state.textContent = 'Application Windows requise';
         return;
@@ -177,13 +178,13 @@ export class QuickSettings extends Flyout {
     if (!result?.available) {
       this.#batteryLabel.textContent = result?.reason || 'Pas de batterie détectée';
       this.#batteryStatus.textContent = '';
-      setIcon(this.#batteryIcon, 'battery-empty', 'regular');
+      setIcon(this.#batteryIcon, 'battery-high', 'regular');
       return;
     }
     const percent = result.percent;
     this.#batteryLabel.textContent = `Batterie ${percent} %`;
     this.#batteryStatus.textContent = result.charging ? 'En charge' : 'Sur batterie';
-    setIcon(this.#batteryIcon, percent <= 15 ? 'battery-low' : percent <= 45 ? 'battery-medium' : 'battery-full', 'fill');
+    setIcon(this.#batteryIcon, 'battery-high', 'fill');
   }
 
   /** Effets d'écran : simples calques visuels au-dessus de l'interface. */

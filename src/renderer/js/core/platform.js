@@ -15,6 +15,9 @@ export const isDesktopApp = Boolean(host);
 /** Accès aux services d'Evolve (voir services.js) ; `null` dans un navigateur. */
 export const hostServices = (host && host.services) || null;
 
+/** Actions système explicitement exposées par le processus principal. */
+export const systemApi = (host && host.system) || null;
+
 let fullscreen = false;
 const fullscreenListeners = new Set();
 
