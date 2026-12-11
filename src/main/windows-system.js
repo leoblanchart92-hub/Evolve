@@ -13,7 +13,7 @@ const WINDOWS_SETTINGS = Object.freeze({
 
 function readBattery() {
   if (process.platform !== 'win32') return Promise.resolve({ available: false, reason: 'Windows uniquement.' });
-  const script = "$b = Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1; if ($null -eq $b) { '{\\"available\\":false}' } else { @{available=$true; percent=[int]$b.EstimatedChargeRemaining; status=[int]$b.BatteryStatus} | ConvertTo-Json -Compress }";
+  const script = "$b = Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1; if ($null -eq $b) { '{\"available\":false}' } else { @{available=$true; percent=[int]$b.EstimatedChargeRemaining; status=[int]$b.BatteryStatus} | ConvertTo-Json -Compress }";
   return new Promise((resolve) => {
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
       windowsHide: true, timeout: 5000, maxBuffer: 16 * 1024,

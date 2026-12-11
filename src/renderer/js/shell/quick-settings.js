@@ -168,7 +168,7 @@ export class QuickSettings extends Flyout {
   // --- Comportement ----------------------------------------------------------
 
   async #refreshBattery() {
-    const api = globalThis.evolve?.system;
+    const api = systemApi;
     if (!api?.battery) {
       this.#batteryLabel.textContent = 'Batterie indisponible';
       this.#batteryStatus.textContent = '';
