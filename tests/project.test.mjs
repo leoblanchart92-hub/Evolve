@@ -528,6 +528,8 @@ test('la passerelle expose exactement ce que l’interface utilise', () => {
     'evolve:quit',
     'evolve:service-call',
     'evolve:service-event',
+    'evolve:system-battery',
+    'evolve:system-open-settings',
     'evolve:toggle-fullscreen',
     'evolve:update-check',
     'evolve:update-install',

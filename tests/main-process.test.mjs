@@ -439,7 +439,7 @@ test('passerelle : les messages d’une autre page sont ignorés', async () => {
   assert.deepEqual(await api.services.call('settings', 'get', 'quick.volume'), { ok: true, value: 64 });
 
   assert.deepEqual([...state.ipcListeners.keys()].sort(), ['evolve:browser-bounds', 'evolve:quit']);
-  assert.deepEqual([...state.ipcHandlers.keys()].sort(), ['evolve:browser-navigate', 'evolve:hardware-snapshot', 'evolve:is-fullscreen', 'evolve:service-call', 'evolve:toggle-fullscreen', 'evolve:update-check', 'evolve:update-install']);
+  assert.deepEqual([...state.ipcHandlers.keys()].sort(), ['evolve:browser-navigate', 'evolve:hardware-snapshot', 'evolve:is-fullscreen', 'evolve:service-call', 'evolve:system-battery', 'evolve:system-open-settings', 'evolve:toggle-fullscreen', 'evolve:update-check', 'evolve:update-install']);
 });
 
 // ---------------------------------------------------------------------------------
