@@ -43,8 +43,8 @@ export function createDemoNotifications(now = new Date()) {
     {
       id: 'settings',
       app: 'settings',
-      title: 'Réglages visuels uniquement',
-      body: "Les paramètres rapides n'agissent que sur l'interface. Aucun paramètre Windows n'est modifié.",
+      title: 'Paramètres rapides de Windows',
+      body: "Wi-Fi, Bluetooth, mode avion, économie d'énergie et « Ne pas déranger » agissent sur Windows à votre demande. L'éclairage nocturne, la luminosité et le volume restent propres à Evolve.",
       time: at(64),
     },
   ];

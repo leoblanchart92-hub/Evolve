@@ -7,7 +7,8 @@
  * et la relie à la couche de services (src/services/), indépendante de
  * l'interface.
  *   - aucun droit administrateur n'est demandé ;
- *   - aucun paramètre de Windows n'est modifié ;
+ *   - les paramètres rapides de Windows ne sont changés que sur votre demande
+ *     (réseau, énergie, « Ne pas déranger »), sans droit administrateur ;
  *   - rien n'est installé : les fichiers de travail (cache du moteur de rendu)
  *     sont placés dans le dossier temporaire de l'utilisateur ;
  *   - les réglages de l'utilisateur sont conservés dans un seul fichier,
@@ -31,7 +32,7 @@ const { personalFolders } = require('./personal-folders');
 const { createServices } = require('../services');
 const { settingsDir, settingsFile } = require('../services/platform');
 const { createHardwareMonitor } = require('./hardware');
-const { readBattery, WINDOWS_SETTINGS } = require('./windows-system');
+const { readBattery, WINDOWS_SETTINGS, readSystemState, setSystemToggle, SYSTEM_KEYS } = require('./windows-system');
 
 const options = parseArgs(process.argv);
 
@@ -400,6 +401,16 @@ function registerIpc() {
     } catch {
       return false;
     }
+  });
+
+  ipcMain.handle('evolve:system-state', async (event) => {
+    if (!fromMainWindow(event)) return { ok: false, reason: 'Appel refusé.' };
+    return readSystemState();
+  });
+
+  ipcMain.handle('evolve:system-toggle', async (event, key, enabled) => {
+    if (!fromMainWindow(event) || typeof key !== 'string' || !SYSTEM_KEYS.includes(key)) return { ok: false, reason: 'Appel refusé.' };
+    return setSystemToggle(key, enabled === true);
   });
 
   ipcMain.handle('evolve:hardware-snapshot', (event) => {

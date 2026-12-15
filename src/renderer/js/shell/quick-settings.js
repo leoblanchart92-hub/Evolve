@@ -1,8 +1,11 @@
 /**
  * Evolve — Panneau des paramètres rapides.
  *
- * Les raccourcis ouvrent les pages de paramètres Windows 11.
- * La batterie est lue depuis Windows ; aucun état système n'est simulé.
+ * Pilote en temps réel cinq réglages de Windows (Wi-Fi, Bluetooth, mode avion,
+ * économie d'énergie, « Ne pas déranger ») : chaque tuile lit l'état réel et
+ * demande le changement à l'application de bureau. L'éclairage nocturne, la
+ * luminosité et le volume restent purement visuels (propres à Evolve). La
+ * batterie est lue depuis Windows.
  */
 
 import { h } from '../core/dom.js';
@@ -27,9 +30,12 @@ export class QuickSettings extends Flyout {
   #batteryLabel;
   #batteryIcon;
   #batteryStatus;
+  #toasts;
+  #tileEntries = new Map();
 
   /** @param {HTMLElement} screenFx  calque des effets d'écran */
-  constructor(screenFx) {
+  /** @param {{ show: (notice: object) => void }} [toasts]  notifications éphémères */
+  constructor(screenFx, toasts) {
     const el = h('section', {
       class: 'side-flyout qs glass glass--neon',
       role: 'dialog',
@@ -38,6 +44,7 @@ export class QuickSettings extends Flyout {
     });
     super('quick-settings', el);
 
+    this.#toasts = toasts ?? null;
     this.#batteryIcon = icon('battery-high', 'fill');
     this.#batteryLabel = h('span', { class: 'tabular', text: 'Batterie : lecture…' });
     this.#batteryStatus = h('span', { class: 'qs__battery-status' });
@@ -76,7 +83,7 @@ export class QuickSettings extends Flyout {
           'p',
           { class: 'qs__note' },
           icon('info', 'fill'),
-          h('span', { text: 'Les raccourcis ouvrent les paramètres Windows. La batterie est lue depuis le système.' }),
+          h('span', { text: 'Wi-Fi, Bluetooth, mode avion, économie d’énergie et « Ne pas déranger » agissent sur Windows. L’éclairage nocturne, la luminosité et le volume restent propres à Evolve. La batterie est lue depuis le système.' }),
         ),
       ),
     );
@@ -88,11 +95,13 @@ export class QuickSettings extends Flyout {
     this.el.focus({ preventScroll: true });
     this.#spotlight(highlight);
     this.#refreshBattery();
+    this.#refreshState();
   }
 
   onReopen({ highlight } = {}) {
     this.#spotlight(highlight);
     this.#refreshBattery();
+    this.#refreshState();
   }
 
   onClose() {
@@ -102,6 +111,7 @@ export class QuickSettings extends Flyout {
   // --- Construction ----------------------------------------------------------
 
   #buildTile({ id, label, on, off }, index) {
+    const windows = id !== 'nightLight';
     const glyph = icon(on, 'fill');
     const state = h('span', { class: 'qs-tile__state' });
     const button = h(
@@ -110,27 +120,46 @@ export class QuickSettings extends Flyout {
       glyph,
       h('span', { class: 'qs-tile__label' }, h('span', { class: 'qs-tile__name', text: label }), state),
     );
-    button.setAttribute('aria-label', label + ' — réglage local Evolve et paramètres Windows');
+    button.setAttribute('aria-label', windows
+      ? `${label} — réglage de Windows piloté par Evolve`
+      : `${label} — réglage visuel propre à Evolve`);
+
+    // Miroir Evolve (propagé dans settings.json) : source de vérité d'aria-pressed.
+    // Un clic retourne toujours l'état local, même sans Windows (selftest multiplateforme).
     const sync = () => {
-      const local = id === 'nightLight' || id === 'doNotDisturb';
-      const enabled = local && Boolean(ui.get(id));
+      const enabled = Boolean(ui.get(id));
       button.setAttribute('aria-pressed', String(enabled));
       setIcon(glyph, enabled ? on : off, enabled ? 'fill' : 'regular');
-      state.textContent = local ? (enabled ? 'Evolve activé' : 'Evolve désactivé') : 'Paramètres Windows';
+      if (!windows) state.textContent = enabled ? 'Evolve activé' : 'Evolve désactivé';
     };
-    if (id === 'nightLight' || id === 'doNotDisturb') ui.subscribe(id, sync);
-    else sync();
-    button.addEventListener('click', async () => {
-      if (id === 'nightLight' || id === 'doNotDisturb') ui.toggle(id);
+    ui.subscribe(id, sync);
+    sync();
 
+    // État réel de Windows : seuls l'accessibilité et le libellé en dépendent.
+    const applyEntry = (entry) => {
+      const supported = Boolean(entry?.supported);
+      const manageable = supported && entry.canSet !== false;
+      button.setAttribute('aria-disabled', String(!manageable));
+      if (!supported) state.textContent = entry?.reason || 'Indisponible';
+      else state.textContent = entry.on ? 'Activé' : 'Désactivé';
+    };
+    this.#tileEntries.set(id, applyEntry);
+
+    button.addEventListener('click', async () => {
+      const next = !Boolean(ui.get(id));
+      ui.set(id, next); // bascule locale immédiate
+      if (!windows) return; // éclairage nocturne : purement visuel
       const api = systemApi;
-      if (!api?.openSettings) {
-        state.textContent = 'Application Windows requise';
-        return;
+      if (!api?.toggle || button.getAttribute('aria-disabled') === 'true') return;
+      state.textContent = 'Application…';
+      try {
+        const result = await api.toggle(id, next);
+        if (!result?.ok) this.#notify(id, label, result?.reason || 'Action impossible.', off);
+      } catch {
+        this.#notify(id, label, 'Action impossible.', off);
+      } finally {
+        this.#refreshState();
       }
-      state.textContent = 'Ouverture…';
-      const opened = await api.openSettings(id);
-      state.textContent = opened ? 'Paramètres Windows ouverts' : 'Indisponible';
     });
     return button;
   }
@@ -175,6 +204,25 @@ export class QuickSettings extends Flyout {
   }
 
   // --- Comportement ----------------------------------------------------------
+
+  /** Lit l'état réel des réglages Windows et l'applique aux tuiles (sans toucher aux réglages Evolve). */
+  async #refreshState() {
+    const api = systemApi;
+    if (!api?.state) return;
+    let report;
+    try {
+      report = await api.state();
+    } catch {
+      return;
+    }
+    if (!report?.ok || !report.values) return;
+    for (const [id, applyEntry] of this.#tileEntries) applyEntry(report.values[id]);
+  }
+
+  #notify(key, title, message, glyph) {
+    if (!this.#toasts) return;
+    this.#toasts.show({ key: `qs-${key}`, title, message, glyph });
+  }
 
   async #refreshBattery() {
     const api = systemApi;

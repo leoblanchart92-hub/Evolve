@@ -2,7 +2,7 @@
 
 **Evolve** est un environnement de bureau au style néon violet : bureau, barre des tâches, menu Démarrer, fenêtres, explorateur de fichiers.
 
-Cette version reste un **aperçu de l'interface graphique**, avec un **explorateur de fichiers en lecture seule** et la vérification des mises à jour publiées sur GitHub. Evolve est disponible en `.exe` portable et en installateur Windows par utilisateur. Il ne modifie aucun réglage de Windows. L'explorateur ne crée, ne modifie, ne déplace, ne supprime et n'ouvre aucun fichier ; les autres écritures sont limitées aux réglages, aux mises à jour demandées et aux fichiers temporaires [détaillés plus bas](#ce-quevolve-fait--et-ne-fait-pas--sur-votre-pc).
+Cette version reste un **aperçu de l'interface graphique**, avec un **explorateur de fichiers en lecture seule** et la vérification des mises à jour publiées sur GitHub. Evolve est disponible en `.exe` portable et en installateur Windows par utilisateur. Ses paramètres rapides agissent sur Windows à votre demande, sans droit administrateur. L'explorateur ne crée, ne modifie, ne déplace, ne supprime et n'ouvre aucun fichier ; les autres écritures sont limitées aux réglages, aux mises à jour demandées et aux fichiers temporaires [détaillés plus bas](#ce-quevolve-fait--et-ne-fait-pas--sur-votre-pc).
 
 ![Le bureau d'Evolve : fond d'écran, icônes, widgets et barre des tâches](docs/captures/bureau.jpg)
 
@@ -49,7 +49,7 @@ Configuration requise : Windows 10 ou 11, 64 bits.
 | **Version portable ou installation par utilisateur** | La version portable n'ajoute rien à Windows. L'installateur fourni dans les releases s'installe uniquement pour votre compte, sans droits administrateur. Pour retirer la version portable, supprimez son fichier ; pour désinstaller la version installée, utilisez les applications Windows. |
 | **Aucun droit administrateur** | Evolve s'exécute avec les droits de l'utilisateur et ne déclenche jamais la demande d'élévation de Windows. Ce point est contrôlé à chaque compilation. |
 | **Vos fichiers : consultés, jamais modifiés** | L'explorateur affiche le contenu des dossiers que vous ouvrez — noms, types, tailles, dates — sans jamais lire le contenu d'un fichier. Il ne crée, ne modifie, ne déplace, ne supprime et n'ouvre rien : ces opérations n'existent pas dans le programme. Un dossier personnel absent — Documents compris — est annoncé comme introuvable, jamais recréé. Ce que vous consultez n'est ni enregistré ni transmis (voir [L'explorateur de fichiers](#lexplorateur-de-fichiers)). Ces points sont contrôlés à chaque compilation. |
-| **Aucun réglage de Windows modifié** | Les paramètres rapides (Wi-Fi, Bluetooth, volume, luminosité…) sont purement visuels : ils n'agissent que sur l'interface d'Evolve, qui retient leur position sans rien changer à Windows. |
+| **Réglages rapides réels (sous Windows)** | Wi-Fi, Bluetooth, mode avion, économie d'énergie et « Ne pas déranger » agissent réellement sur Windows, à votre demande et sans droit administrateur. L'éclairage nocturne, la luminosité et le volume restent propres à Evolve (visuels). |
 | **Un seul dossier dans votre profil** | Evolve n'y range que vos réglages : le fichier `%APPDATA%\Evolve\settings.json` (voir [Vos réglages](#vos-réglages)). Il n'est créé qu'au premier réglage modifié : tant que vous ne changez rien, Evolve n'écrit rien dans votre profil. Ces deux points sont contrôlés à chaque compilation. |
 | **Aucune mesure réelle du matériel** | Les widgets processeur, mémoire et carte graphique affichent des valeurs simulées, signalées par la mention « DÉMO ». |
 | **Navigation web dans Evolve** | Les recherches Google et les sites s'ouvrent dans une fenêtre sécurisée appartenant à Evolve ; le navigateur habituel de Windows n'est pas lancé. Les pages web n'ont pas accès aux fichiers locaux, les fenêtres surgissantes et les téléchargements sont bloqués. Les sites que vous demandez sont bien contactés sur Internet. |
@@ -91,7 +91,7 @@ Ce qui le distingue encore de l'Explorateur de Windows est détaillé dans les [
 Evolve retient d'un lancement à l'autre :
 
 - l'affichage des **widgets** et des **icônes du bureau** (affichés ou masqués) ;
-- la position des **paramètres rapides** : Wi-Fi, Bluetooth, mode avion, économie d'énergie, éclairage nocturne, « Ne pas déranger », luminosité, volume et son coupé.
+- la position des **paramètres rapides** : Wi-Fi, Bluetooth, mode avion, économie d'énergie, éclairage nocturne, « Ne pas déranger », luminosité, volume et son coupé. Sous Windows, ces cinq premiers reflètent et pilotent l'état réel de Windows ; les autres restent propres à Evolve.
 
 Ils sont rangés dans le dossier `%APPDATA%\Evolve` — c'est-à-dire `C:\Users\<votre nom>\AppData\Roaming\Evolve` ; pour l'ouvrir, collez `%APPDATA%\Evolve` dans la barre d'adresse de l'explorateur de Windows.
 
@@ -175,7 +175,7 @@ Le fichier `.exe` n'est publié que si toutes ces étapes réussissent. Les rapp
   - un lecteur qui met plus de deux secondes à répondre n'apparaît qu'après *Actualiser* ; si plusieurs lettres de lecteur désignent des serveurs injoignables, les lecteurs des lettres suivantes n'apparaissent qu'une fois que Windows a renoncé à joindre ces serveurs ;
   - un dossier personnel absent, puis remis en place pendant qu'Evolve fonctionne, doit réapparaître après *Actualiser* : ce retour est contrôlé par les tests automatiques, mais il ne l'est pas sur une vraie machine Windows, contrairement à l'absence de toute création de dossier ; s'il n'apparaît pas, fermez puis rouvrez Evolve.
 - Les fichiers « recommandés » du menu Démarrer et ceux que propose sa recherche restent des exemples fictifs, signalés comme tels ; seuls les dossiers personnels y mènent à un vrai dossier.
-- Les paramètres rapides sont retenus, mais restent visuels : ils ne règlent ni le Wi-Fi, ni le son, ni la luminosité de Windows.
+- Les paramètres rapides Wi-Fi, Bluetooth, mode avion, économie d'énergie et « Ne pas déranger » pilotent Windows à votre demande (sans droit administrateur). L'éclairage nocturne, la luminosité et le volume restent purement visuels, propres à Evolve.
 - Si Evolve est fermé en mode avion, quitter ce mode après le redémarrage réactive le Wi-Fi et le Bluetooth tous les deux, même si l'un d'eux était désactivé avant le mode avion : cet état antérieur n'est pas retenu.
 - Les fenêtres ouvertes, leur position et le dossier affiché par l'explorateur ne sont pas retenus d'un lancement à l'autre.
 - L'interface est en français uniquement.

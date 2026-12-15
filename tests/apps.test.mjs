@@ -69,5 +69,5 @@ test("les notifications annoncent clairement le caractère de démonstration", (
   const text = createDemoNotifications().map((item) => item.title + ' ' + item.body).join(' ');
   assert.match(text, /simulées/);
   assert.match(text, /fictifs/);
-  assert.match(text, /Aucun paramètre Windows n'est modifié/);
+  assert.match(text, /agissent sur Windows à votre demande/);
 });

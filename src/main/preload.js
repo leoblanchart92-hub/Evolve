@@ -5,10 +5,12 @@
  *
  * Seule passerelle entre l'interface (page web isolée, sans accès à Node.js)
  * et l'application de bureau. Elle n'expose que quelques actions précises :
- * quitter, gérer le plein écran et appeler les services d'Evolve par leur nom
- * (voir src/services/). La page n'a aucun accès direct au système de
- * fichiers, au registre ou aux paramètres de Windows : chaque demande est
- * contrôlée par le service qui la reçoit.
+ * quitter, gérer le plein écran, lire et piloter quelques réglages de Windows
+ * (batterie, réseau, énergie, « Ne pas déranger ») et appeler les services
+ * d'Evolve par leur nom (voir src/services/). La page n'a aucun accès direct
+ * au système de fichiers, au registre ou aux réglages de Windows : chaque
+ * demande passe par l'API système restreinte et est contrôlée par le processus
+ * principal.
  */
 
 const { contextBridge, ipcRenderer } = require('electron');
@@ -29,6 +31,8 @@ contextBridge.exposeInMainWorld('evolve', {
   system: {
     battery: async () => { try { return await ipcRenderer.invoke('evolve:system-battery'); } catch { return { available: false, reason: 'Lecture impossible.' }; } },
     openSettings: async (key) => { try { return await ipcRenderer.invoke('evolve:system-open-settings', String(key)); } catch { return false; } },
+    state: async () => { try { return await ipcRenderer.invoke('evolve:system-state'); } catch { return { ok: false, reason: 'Lecture impossible.' }; } },
+    toggle: async (key, enabled) => { try { return await ipcRenderer.invoke('evolve:system-toggle', String(key), Boolean(enabled)); } catch { return { ok: false, reason: 'Action impossible.' }; } },
   },
 
   /** Affiche une page web dans la zone du navigateur Evolve. */

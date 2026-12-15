@@ -45,7 +45,7 @@ export class Shell {
     this.widgets = new Widgets($('widgets'));
 
     this.flyouts.register(new StartMenu(this));
-    this.flyouts.register(new QuickSettings($('screen-fx')));
+    this.flyouts.register(new QuickSettings($('screen-fx'), this.toasts));
     this.flyouts.register(new NotificationCenter());
 
     // L'interface gère ses propres menus : pas de menu ni de glisser-déposer natifs.
